@@ -48,14 +48,17 @@ body {
 .btn-exportar {
     display: inline-flex;
     align-items: center;
+    justify-content: center;
+    gap: 8px;
     background-color: #7900ff;
     color: #fff;
-    padding: 10px 16px;
-    border-radius: 6px;
+    padding: 0 18px;
+    border-radius: 9px;
     text-decoration: none;
     font-weight: bold;
     transition: 0.2s;
     white-space: nowrap;
+    height: 45px;
 }
 
 .btn-exportar:hover {
@@ -133,14 +136,29 @@ body {
 .btn-voltar {
     display: inline-flex;
     align-items: center;
+    justify-content: center;
+    gap: 8px;
+    height: 45px;
+    padding: 0 18px;
+    background-color: #292929;
     color: #b3b3b3;
+    border: 1px solid #444444;
+    border-radius: 9px;
     text-decoration: none;
-    margin-top: 25px;
-    transition: 0.2s;
+    font-size: 14px;
+    font-weight: bold;
+    white-space: nowrap;
+    transition: 0.3s;
+}
+
+.btn-voltar i {
+    font-size: 20px;
 }
 
 .btn-voltar:hover {
-    color: #a66aff;
+    background-color: #353535;
+    color: #ffffff;
+    border-color: #555555;
 }
 
 /* DataTables */
@@ -210,5 +228,10 @@ body {
 
     .btn-exportar {
         font-size: 0.85rem;
+    }
+
+    .btn-voltar {
+        width: 100%;
+        justify-content: center;
     }
 }

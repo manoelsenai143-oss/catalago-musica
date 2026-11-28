@@ -1,4 +1,3 @@
-
 <!DOCTYPE html>
 <html lang="pt-BR">
 <head>
@@ -46,14 +45,23 @@
 
                 </div>
 
-                <!-- EXPORTAR PDF -->
-                <a href="{{ url_for('exportar_generos_pdf') }}"
-                   class="btn-exportar">
+                <!-- BOTÕES NO TOPO (EXPORTAR PDF E VOLTAR CINZA) -->
+                <div style="display: flex; gap: 10px; align-items: center;">
+                    <a href="{{ url_for('exportar_generos_pdf') }}"
+                       class="btn-exportar">
 
-                    <i class="material-icons">picture_as_pdf</i>
-                    Exportar PDF
+                        <i class="material-icons">picture_as_pdf</i>
+                        Exportar PDF
 
-                </a>
+                    </a>
+
+                    <a href="{{ url_for('admin_home') }}" class="btn-voltar">
+
+                        <i class="material-icons">arrow_back</i>
+                        Voltar
+
+                    </a>
+                </div>
 
             </header>
 
@@ -161,19 +169,6 @@
                 </div>
 
             </section>
-
-
-            <!-- VOLTAR -->
-            <div class="rodape">
-
-                <a href="{{ url_for('admin_home') }}" class="btn-voltar">
-
-                    <i class="material-icons">arrow_back</i>
-                    Voltar ao Painel Admin
-
-                </a>
-
-            </div>
 
         </section>
 

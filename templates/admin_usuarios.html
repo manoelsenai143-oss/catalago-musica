@@ -4,7 +4,7 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
 
-    <title>Gerenciar Utilizadores</title>
+    <title>Gerenciar Utilizadores - Administração</title>
 
     <!-- Materialize CSS -->
     <link rel="stylesheet"
@@ -24,71 +24,77 @@
 
 <body>
 
-    <div class="container-painel">
+    <main class="pagina">
 
-        <!-- Cabeçalho -->
-        <div class="cabecalho">
-            <h4>
-                <i class="material-icons">people</i>
-                Gestão de Utilizadores
-            </h4>
+        <div class="container-painel">
 
-            <a href="{{ url_for('exportar_usuarios_pdf') }}"
-               class="btn-exportar">
-                <i class="material-icons left">picture_as_pdf</i>
-                Exportar PDF
-            </a>
+            <!-- Cabeçalho -->
+            <header class="cabecalho">
+                <h4>
+                    <i class="material-icons">people</i>
+                    Gestão de Utilizadores
+                </h4>
+
+                <!-- Botões no topo lado a lado -->
+                <div style="display: flex; gap: 10px; align-items: center;">
+                    <a href="{{ url_for('exportar_usuarios_pdf') }}"
+                       class="btn-exportar">
+                        <i class="material-icons">picture_as_pdf</i>
+                        Exportar PDF
+                    </a>
+
+                    <a href="{{ url_for('admin_home') }}" class="btn-voltar">
+                        <i class="material-icons">arrow_back</i>
+                        Voltar
+                    </a>
+                </div>
+            </header>
+
+            <!-- Tabela de utilizadores -->
+            <div class="tabela-container">
+
+                <table id="tabelaUtilizadores" class="highlight responsive-table">
+
+                    <thead>
+                        <tr>
+                            <th>ID</th>
+                            <th>Nome</th>
+                            <th>Email</th>
+                            <th class="coluna-acoes">Ações</th>
+                        </tr>
+                    </thead>
+
+                    <tbody>
+                        {% for u in usuarios %}
+                        <tr>
+                            <td>{{ u.id }}</td>
+                            <td>{{ u.nome_usuario }}</td>
+                            <td>{{ u.email }}</td>
+
+                            <td class="coluna-acoes">
+                                <form
+                                    action="{{ url_for('admin_excluir_usuario', usuario_id=u.id) }}"
+                                    method="POST"
+                                    onsubmit="return confirm('Tem certeza que deseja excluir este utilizador?');">
+
+                                    <button type="submit" class="btn-excluir">
+                                        <i class="material-icons">delete</i>
+                                        Excluir
+                                    </button>
+
+                                </form>
+                            </td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+
+                </table>
+
+            </div>
+
         </div>
 
-        <!-- Tabela de utilizadores -->
-        <div class="tabela-container">
-
-            <table id="tabelaUtilizadores" class="highlight responsive-table">
-
-                <thead>
-                    <tr>
-                        <th>ID</th>
-                        <th>Nome</th>
-                        <th>Email</th>
-                        <th class="coluna-acoes">Ações</th>
-                    </tr>
-                </thead>
-
-                <tbody>
-                    {% for u in usuarios %}
-                    <tr>
-                        <td>{{ u.id }}</td>
-                        <td>{{ u.nome_usuario }}</td>
-                        <td>{{ u.email }}</td>
-
-                        <td class="coluna-acoes">
-                            <form
-                                action="{{ url_for('admin_excluir_usuario', usuario_id=u.id) }}"
-                                method="POST"
-                                onsubmit="return confirm('Tem certeza que deseja excluir este utilizador?');">
-
-                                <button type="submit" class="btn-excluir">
-                                    <i class="material-icons">delete</i>
-                                    Excluir
-                                </button>
-
-                            </form>
-                        </td>
-                    </tr>
-                    {% endfor %}
-                </tbody>
-
-            </table>
-
-        </div>
-
-        <!-- Voltar -->
-        <a href="{{ url_for('admin_home') }}" class="btn-voltar">
-            <i class="material-icons left">arrow_back</i>
-            Voltar ao Painel Admin
-        </a>
-
-    </div>
+    </main>
 
     <!-- jQuery -->
     <script src="https://code.jquery.com/jquery-3.7.0.min.js"></script>
@@ -104,7 +110,7 @@
         $(document).ready(function () {
             $('#tabelaUtilizadores').DataTable({
                 language: {
-                    url: "//cdn.datatables.net/plug-ins/1.13.6/i18n/pt-BR.json"
+                    url: "https://cdn.datatables.net/plug-ins/1.13.6/i18n/pt-BR.json"
                 },
                 pageLength: 10,
                 ordering: true,

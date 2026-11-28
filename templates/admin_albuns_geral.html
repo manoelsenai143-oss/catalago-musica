@@ -1,4 +1,3 @@
-
 <!DOCTYPE html>
 <html lang="pt-BR">
 <head>
@@ -29,16 +28,29 @@
 
         <!-- Cabeçalho -->
         <div class="cabecalho">
-            <h4>
-                <i class="material-icons">album</i>
-                Moderação Global de Álbuns
-            </h4>
+            <div style="display: flex; align-items: center; gap: 15px;">
+                <div class="icone-titulo" style="width: 55px; height: 55px; background: #7900ff; border-radius: 12px; display: flex; align-items: center; justify-content: center;">
+                    <i class="material-icons" style="font-size: 30px; color: #fff;">album</i>
+                </div>
+                <div>
+                    <h4 style="margin: 0; font-size: 1.6rem; color: #fff; font-weight: bold;">Moderação Global de Álbuns</h4>
+                    <p style="margin: 4px 0 0; color: #b3b3b3; font-size: 0.9rem;">Gestão e controlo de todos os álbuns da plataforma</p>
+                </div>
+            </div>
 
-            <a href="{{ url_for('exportar_albuns_pdf') }}"
-               class="btn-exportar">
-                <i class="material-icons left">picture_as_pdf</i>
-                Exportar PDF
-            </a>
+            <!-- Botões agrupados no topo -->
+            <div style="display: flex; gap: 10px; align-items: center;">
+                <a href="{{ url_for('exportar_albuns_pdf') }}"
+                   class="btn-exportar">
+                    <i class="material-icons left" style="margin-right: 6px;">picture_as_pdf</i>
+                    Exportar PDF
+                </a>
+
+                <a href="{{ url_for('admin_home') }}" class="btn-voltar-topo">
+                    <i class="material-icons left" style="margin-right: 4px;">arrow_back</i>
+                    Voltar
+                </a>
+            </div>
         </div>
 
         <!-- Tabela de álbuns -->
@@ -59,8 +71,8 @@
                 <tbody>
                     {% for a in albuns %}
                     <tr>
-                        <td>{{ a.id_album }}</td>
-                        <td>{{ a.nome_album }}</td>
+                        <td>#{{ a.id_album }}</td>
+                        <td><strong>{{ a.nome_album }}</strong></td>
                         <td>{{ a.artista }}</td>
                         <td>{{ a.ano_album }}</td>
 
@@ -68,7 +80,8 @@
                             <form
                                 action="{{ url_for('admin_excluir_album_global', id_album=a.id_album) }}"
                                 method="POST"
-                                onsubmit="return confirm('Atenção: Excluir este álbum removerá também todas as músicas associadas a ele. Deseja continuar?');">
+                                onsubmit="return confirm('Atenção: Excluir este álbum removerá também todas as músicas associadas a ele. Deseja continuar?');"
+                                style="margin: 0;">
 
                                 <button type="submit" class="btn-excluir">
                                     <i class="material-icons">delete</i>
@@ -84,12 +97,6 @@
             </table>
 
         </div>
-
-        <!-- Voltar -->
-        <a href="{{ url_for('admin_home') }}" class="btn-voltar">
-            <i class="material-icons left">arrow_back</i>
-            Voltar ao Painel Admin
-        </a>
 
     </div>
 

@@ -33,7 +33,6 @@ body {
     justify-content: center;
 }
 
-
 .page-container {
     width: 100%;
     max-width: 620px;
@@ -78,7 +77,7 @@ body {
 }
 
 /* ============================================================
-   ===== HEADER DO FORM (ícone + título lado a lado) ==========
+   ===== HEADER DO FORM (ícone + título) ======================
    ============================================================ */
 .form-header {
     display: flex;
@@ -116,6 +115,124 @@ body {
     color: var(--text-mute);
     font-size: 0.88rem;
     line-height: 1.4;
+}
+
+/* ============================================================
+   ===== SEÇÃO SPOTIFY (Padronizada com o tema Roxo) ===========
+   ============================================================ */
+.spotify-search-box {
+    background: var(--bg-input);
+    padding: 16px;
+    border-radius: var(--radius-lg);
+    margin-bottom: 25px;
+    border: 1px solid var(--border);
+}
+
+.spotify-form {
+    display: flex;
+    gap: 12px;
+    align-items: center;
+    margin: 0;
+}
+
+.spotify-input-field {
+    flex: 1;
+    margin: 0 !important;
+}
+.spotify-input-field input {
+    margin: 0 !important;
+    border-bottom: 1px solid #444 !important;
+}
+
+/* Ícone de fones de ouvido no input */
+.spotify-input-field .prefix {
+    color: var(--accent) !important;
+}
+
+.btn-spotify-busca {
+    background-color: var(--accent) !important;
+    color: #ffffff !important;
+    border-radius: var(--radius-md) !important;
+    height: 45px !important;
+    line-height: 45px !important;
+    text-transform: none;
+    font-weight: 600;
+    box-shadow: none !important;
+    transition: background-color .2s ease;
+}
+.btn-spotify-busca:hover {
+    background-color: var(--accent-hv) !important;
+}
+
+.spotify-results-container {
+    margin-top: 16px;
+    max-height: 220px;
+    overflow-y: auto;
+}
+
+.spotify-results-tip {
+    color: var(--accent);
+    font-size: 0.85rem;
+    margin: 0 0 10px 0;
+}
+
+.spotify-collection {
+    border: none !important;
+    margin: 0 !important;
+}
+
+.spotify-item {
+    background: var(--bg-card) !important;
+    color: var(--text-main) !important;
+    border: 1px solid var(--border) !important;
+    border-radius: var(--radius-md) !important;
+    margin-bottom: 8px !important;
+    display: flex !important;
+    justify-content: space-between;
+    align-items: center;
+    padding: 10px 14px !important;
+}
+
+.spotify-item-info {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+}
+
+.spotify-thumb {
+    width: 40px;
+    height: 40px;
+    border-radius: var(--radius-sm);
+    object-fit: cover;
+}
+
+.spotify-track-title {
+    font-weight: 600;
+    display: block;
+    font-size: 0.95rem;
+}
+
+.spotify-track-album {
+    color: var(--accent);
+    display: block;
+    font-size: 0.8rem;
+}
+
+.spotify-track-meta {
+    color: var(--text-mute);
+    font-size: 0.78rem;
+}
+
+.btn-usar-spotify {
+    background-color: var(--accent) !important;
+    color: #ffffff !important;
+    border-radius: var(--radius-sm) !important;
+    text-transform: none;
+    font-weight: 600;
+    box-shadow: none !important;
+}
+.btn-usar-spotify:hover {
+    background-color: var(--accent-hv) !important;
 }
 
 /* ============================================================
@@ -188,7 +305,6 @@ body {
     box-shadow: 0 1px 0 0 var(--accent) !important;
 }
 
-/* Seta do dropdown */
 .input-field .select-wrapper .caret {
     fill: var(--text-mute);
     transition: fill .2s ease;
@@ -198,7 +314,6 @@ body {
     fill: var(--accent);
 }
 
-/* Dropdown aberto */
 .dropdown-content {
     background-color: var(--bg-input) !important;
     border-radius: var(--radius-md);
@@ -230,12 +345,10 @@ body {
     color: #555 !important;
 }
 
-/* Label do select quando ativo */
 .input-field .select-wrapper + label.active {
     color: var(--accent) !important;
 }
 
-/* Helper do género (erro custom) */
 .helper-genero:empty {
     display: none;
 }
@@ -308,13 +421,6 @@ body {
 .toast.rounded { border-radius: 30px; }
 
 /* ============================================================
-   ===== ACESSIBILIDADE =======================================
-   ============================================================ */
-@media (prefers-reduced-motion: reduce) {
-    * { transition: none !important; animation: none !important; }
-}
-
-/* ============================================================
    ===== RESPONSIVO ===========================================
    ============================================================ */
 @media (max-width: 600px) {
@@ -332,6 +438,14 @@ body {
     .form-header-icon { width: 48px; height: 48px; border-radius: 12px; }
     .form-header-icon .material-icons { font-size: 24px; }
     .form-header-text h4 { font-size: 1.15rem; }
+
+    .spotify-form {
+        flex-direction: column;
+        align-items: stretch;
+    }
+    .btn-spotify-busca {
+        width: 100%;
+    }
 
     .form-actions {
         flex-direction: column-reverse;

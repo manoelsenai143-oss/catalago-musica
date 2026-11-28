@@ -9,6 +9,7 @@ from create_pdf_musicos import criar_pdf_musicos
 from create_pdf_usuarios import criar_pdf_usuarios
 import spotipy
 from spotipy.oauth2 import SpotifyClientCredentials
+from create_pdf_playlists import criar_pdf_playlists
 
 
 
@@ -161,6 +162,36 @@ def exportar_usuarios_pdf():
         mimetype='application/pdf',
         as_attachment=True,
         download_name='relatorio_usuarios.pdf'
+    )
+
+@app.route('/admin/playlists/exportar-pdf')
+def admin_exportar_playlists_pdf():
+    conexao = criar_conexao()
+    cursor = conexao.cursor(cursor_factory=RealDictCursor)
+
+    cursor.execute('''
+        SELECT 
+            p.id_playlist, 
+            p.nome_playlist, 
+            u.nome_usuario AS criador,
+            COUNT(pm.id_musica) AS total_musicas
+        FROM "PLAYLIST" p
+        JOIN "USUARIO" u ON p.id_usuario = u.id
+        LEFT JOIN "PLAYLIST_MUSICA" pm ON p.id_playlist = pm.id_playlist
+        GROUP BY p.id_playlist, p.nome_playlist, u.nome_usuario
+        ORDER BY p.id_playlist ASC
+    ''')
+    playlists = cursor.fetchall()
+    cursor.close()
+    conexao.close()
+
+    pdf_buffer = criar_pdf_playlists(playlists)
+
+    return send_file(
+        pdf_buffer,
+        as_attachment=True,
+        download_name="relatorio_playlists.pdf",
+        mimetype="application/pdf"
     )
 
 
@@ -465,8 +496,50 @@ def admin_excluir_album_global(id_album):
     return redirect(url_for('admin_listar_todos_albuns'))
 
 
+@app.route('/admin/playlists')
+def admin_listar_playlists():
+    conexao = criar_conexao()
+    cursor = conexao.cursor(cursor_factory=RealDictCursor)
+
+    cursor.execute('''
+        SELECT 
+            p.id_playlist, 
+            p.nome_playlist, 
+            u.nome_usuario AS criador,
+            u.email AS email_criador,
+            COUNT(pm.id_musica) AS total_musicas
+        FROM "PLAYLIST" p
+        JOIN "USUARIO" u ON p.id_usuario = u.id
+        LEFT JOIN "PLAYLIST_MUSICA" pm ON p.id_playlist = pm.id_playlist
+        GROUP BY p.id_playlist, p.nome_playlist, u.nome_usuario, u.email
+        ORDER BY p.id_playlist DESC
+    ''')
+    playlists = cursor.fetchall()
+
+    cursor.close()
+    conexao.close()
+
+    return render_template('admin_playlists.html', playlists=playlists)
 
 
+
+
+# 2. APAGAR PLAYLIST (ADMIN)
+@app.route('/admin/playlists/apagar/<int:id_playlist>', methods=['POST'])
+def admin_apagar_playlist(id_playlist):
+    conexao = criar_conexao()
+    cursor = conexao.cursor()
+
+    # Remove primeiro as músicas associadas à playlist (para evitar erro de chave estrangeira)
+    cursor.execute('DELETE FROM "PLAYLIST_MUSICA" WHERE id_playlist = %s', (id_playlist,))
+    # Remove a playlist
+    cursor.execute('DELETE FROM "PLAYLIST" WHERE id_playlist = %s', (id_playlist,))
+
+    conexao.commit()
+    cursor.close()
+    conexao.close()
+
+    return redirect(url_for('admin_listar_playlists'))
 
 
 @app.route('/login/musico', methods=['GET', 'POST'])
@@ -571,24 +644,65 @@ def musico_listar_musicas(musico_id):
     return render_template('musico_listar.html', musico_id=musico_id, musicas=musicas)
 
 
-
 @app.route('/musico/cadastrar_musica/<int:musico_id>', methods=['GET', 'POST'])
 def musico_cadastrar_musica(musico_id):
     conexao = criar_conexao()
     cursor = conexao.cursor(cursor_factory=RealDictCursor)
 
+    # 🚀 GARANTIR GÊNEROS PADRÃO REAIS AUTOMATICAMENTE NO NEON
+    generos_padrao = ['Trap', 'Hip Hop', 'Rap', 'Pop', 'Funk', 'R&B', 'Rock', 'Eletrônica', 'Sertanejo']
+    for nome_gen in generos_padrao:
+        cursor.execute(
+            'SELECT id_genero FROM "GENERO" WHERE LOWER(nome_genero) = LOWER(%s)',
+            (nome_gen,)
+        )
+        if not cursor.fetchone():
+            cursor.execute(
+                'INSERT INTO "GENERO" (nome_genero) VALUES (%s)',
+                (nome_gen,)
+            )
+    conexao.commit()
+
     if request.method == 'POST':
         titulo = request.form.get('titulo')
         duracao = request.form.get('duracao')
         id_album = request.form.get('id_album') or None
-        id_genero = request.form.get('id_genero')
+        id_genero = request.form.get('id_genero') or None
         album_spotify = request.form.get('album_spotify')
         capa_url = request.form.get('capa_url') or None
         spotify_url = request.form.get('spotify_url') or None
-        preview_url = request.form.get('preview_url') or None  # <-- CAPTURA O PREVIEW URL
 
+        # Recebe também o nome do gênero que veio do Spotify
+        genero_spotify = request.form.get('genero_spotify')
+
+        # Verificar se o músico já cadastrou uma música com o mesmo título exato
+        cursor.execute(
+            'SELECT id_musica FROM "MUSICA" WHERE LOWER(titulo) = LOWER(%s) AND id_artista = %s',
+            (titulo, musico_id)
+        )
+        musica_existente = cursor.fetchone()
+
+        if musica_existente:
+            cursor.execute('SELECT * FROM "ALBUM" WHERE id_artista = %s', (musico_id,))
+            albuns = cursor.fetchall()
+
+            cursor.execute('SELECT * FROM "GENERO"')
+            generos = cursor.fetchall()
+
+            cursor.close()
+            conexao.close()
+
+            return render_template(
+                'cadastrar_musica.html',
+                musico_id=musico_id,
+                albuns=albuns,
+                generos=generos,
+                resultados_spotify=[],
+                erro="Já tens uma música cadastrada com este título!"
+            )
+
+        # 1. CRIAR/VERIFICAR ÁLBUM AUTOMATICAMENTE
         if not id_album and album_spotify:
-            # Limpa o prefixo do Spotify para guardar apenas o nome limpo na base de dados
             album_spotify = album_spotify.replace('✨ Criar Álbum do Spotify: ', '').strip()
 
             cursor.execute(
@@ -608,11 +722,32 @@ def musico_cadastrar_musica(musico_id):
                 id_album = novo_album['id_album']
                 conexao.commit()
 
-        # Insere a música incluindo capa_url, spotify_url e preview_url
+        # 2. CRIAR/VERIFICAR GÊNERO AUTOMATICAMENTE
+        if not id_genero and genero_spotify:
+            genero_spotify = genero_spotify.strip()
+
+            cursor.execute(
+                'SELECT id_genero FROM "GENERO" WHERE LOWER(nome_genero) = LOWER(%s)',
+                (genero_spotify,)
+            )
+            genero_db = cursor.fetchone()
+
+            if genero_db:
+                id_genero = genero_db['id_genero']
+            else:
+                cursor.execute(
+                    'INSERT INTO "GENERO" (nome_genero) VALUES (%s) RETURNING id_genero',
+                    (genero_spotify,)
+                )
+                novo_genero = cursor.fetchone()
+                id_genero = novo_genero['id_genero']
+                conexao.commit()
+
+        # Insere a música com todas as informações prontas
         cursor.execute('''
-            INSERT INTO "MUSICA" (titulo, "duração", id_album, id_genero, id_artista, capa_url, spotify_url, preview_url) 
-            VALUES (%s, %s, %s, %s, %s, %s, %s, %s)
-        ''', (titulo, duracao, id_album, id_genero, musico_id, capa_url, spotify_url, preview_url))
+                       INSERT INTO "MUSICA" (titulo, "duração", id_album, id_genero, id_artista, capa_url, spotify_url)
+                       VALUES (%s, %s, %s, %s, %s, %s, %s)
+                       ''', (titulo, duracao, id_album, id_genero, musico_id, capa_url, spotify_url))
 
         conexao.commit()
         cursor.close()
@@ -620,6 +755,7 @@ def musico_cadastrar_musica(musico_id):
 
         return redirect(url_for('musico_listar_musicas', musico_id=musico_id))
 
+    # Método GET: pesquisa Spotify, carregar álbuns e gêneros
     termo_spotify = request.args.get('busca_spotify')
     resultados_spotify = []
 
@@ -631,6 +767,14 @@ def musico_cadastrar_musica(musico_id):
             minutos = (ms // (1000 * 60)) % 60
             duracao_formatada = f"{minutos:02d}:{segundos:02d}"
 
+            genero_spotify = ""
+            if item['artists']:
+                artista_id = item['artists'][0]['id']
+                info_artista = sp.artist(artista_id)
+                generos_lista = info_artista.get('genres', [])
+                if generos_lista:
+                    genero_spotify = generos_lista[0].capitalize()
+
             resultados_spotify.append({
                 'titulo': item['name'],
                 'artista': item['artists'][0]['name'],
@@ -638,7 +782,7 @@ def musico_cadastrar_musica(musico_id):
                 'capa': item['album']['images'][0]['url'] if item['album']['images'] else '',
                 'album': item['album']['name'],
                 'link_spotify': item['external_urls'].get('spotify', ''),
-                'preview_url': item.get('preview_url')  # <-- BUSCA A PRÉVIA DO SPOTIFY
+                'genero': genero_spotify
             })
 
     cursor.execute('SELECT * FROM "ALBUM" WHERE id_artista = %s', (musico_id,))
@@ -743,6 +887,8 @@ def atualizar_album(musico_id, id_album):
 
     return render_template('editar_album.html', album=album, musico_id=musico_id)
 
+
+
 @app.route('/musico/albuns/excluir/<int:musico_id>/<int:id_album>', methods=['POST'])
 def musico_excluir_album(musico_id, id_album):
     conexao = criar_conexao()
@@ -807,15 +953,14 @@ def atualizar_musico(musico_id, id_musica):
 
     if request.method == 'POST':
         novo_titulo = request.form['titulo']
-        nova_duracao = request.form['duracao']
         novo_genero = request.form['id_genero']
         novo_album = request.form['id_album'] if request.form['id_album'] else None
 
         cursor.execute(
             '''UPDATE "MUSICA" 
-               SET titulo = %s, "duração" = %s, id_genero = %s, id_album = %s 
+               SET titulo = %s, id_genero = %s, id_album = %s 
                WHERE id_musica = %s AND id_artista = %s''',
-            (novo_titulo, nova_duracao, novo_genero, novo_album, id_musica, musico_id)
+            (novo_titulo, novo_genero, novo_album, id_musica, musico_id)
         )
         conexao.commit()
         cursor.close()
@@ -837,7 +982,6 @@ def atualizar_musico(musico_id, id_musica):
     conexao.close()
 
     return render_template('editar_musica.html', musica=musica, generos=generos, albuns=albuns, musico_id=musico_id)
-
 
 
 
@@ -1094,6 +1238,7 @@ def adicionar_musica_playlist(usuario_id, playlist_id):
             cursor.execute("""
                 INSERT INTO "PLAYLIST_MUSICA" (id_playlist, id_musica)
                 VALUES (%s, %s)
+                ON CONFLICT (id_playlist, id_musica) DO NOTHING
             """, (playlist_id, id_musica))
             conexao.commit()
 
@@ -1127,7 +1272,6 @@ def adicionar_musica_playlist(usuario_id, playlist_id):
         playlist_id=playlist_id,
         musicas=musicas
     )
-
 
 
 @app.route('/usuario/<int:usuario_id>/playlist/<int:playlist_id>/excluir', methods=['POST'])
@@ -1237,6 +1381,34 @@ def editar_playlist(usuario_id, playlist_id):
         return "Playlist não encontrada", 404
 
     return render_template('editar_playlist.html', playlist=playlist, usuario_id=usuario_id)
+
+
+def garantir_generos_padrao():
+    generos_padrao = [
+        'Trap', 'Hip Hop', 'Rap', 'Pop',
+        'Funk', 'R&B', 'Rock', 'Eletrônica', 'Sertanejo'
+    ]
+
+    conexao = criar_conexao()
+    cursor = conexao.cursor()
+
+    for nome in generos_padrao:
+        # Verifica se o género já existe (ignorando maiúsculas/minúsculas)
+        cursor.execute(
+            'SELECT id_genero FROM "GENERO" WHERE LOWER(nome_genero) = LOWER(%s)',
+            (nome,)
+        )
+        if not cursor.fetchone():
+            # Se não existir, insere o género limpo automaticamente no Neon
+            cursor.execute(
+                'INSERT INTO "GENERO" (nome_genero) VALUES (%s)',
+                (nome,)
+            )
+
+    conexao.commit()
+    cursor.close()
+    conexao.close()
+
 
 
 if __name__ == '__main__':

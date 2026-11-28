@@ -1,4 +1,3 @@
-
 /* Configurações gerais */
 * {
     box-sizing: border-box;
@@ -14,7 +13,7 @@ body {
 
 /* Painel principal */
 .container-painel {
-    max-width: 950px;
+    max-width: 1050px;
     margin: auto;
     background-color: #1f1f1f;
     padding: 30px;
@@ -31,20 +30,6 @@ body {
     margin-bottom: 25px;
 }
 
-.cabecalho h4 {
-    color: #7900ff;
-    font-size: 1.8rem;
-    font-weight: bold;
-    margin: 0;
-    display: flex;
-    align-items: center;
-    gap: 10px;
-}
-
-.cabecalho h4 i {
-    font-size: 2rem;
-}
-
 /* Botão exportar */
 .btn-exportar {
     display: inline-flex;
@@ -57,11 +42,34 @@ body {
     font-weight: bold;
     transition: 0.2s;
     white-space: nowrap;
+    height: 40px;
 }
 
 .btn-exportar:hover {
     background-color: #a66aff;
     color: #fff;
+}
+
+/* Botão voltar no topo (igual ao de playlists) */
+.btn-voltar-topo {
+    display: inline-flex;
+    align-items: center;
+    background-color: #292929;
+    color: #b3b3b3;
+    padding: 10px 16px;
+    border: 1px solid #444;
+    border-radius: 6px;
+    text-decoration: none;
+    font-weight: bold;
+    transition: 0.2s;
+    white-space: nowrap;
+    height: 40px;
+}
+
+.btn-voltar-topo:hover {
+    background-color: #353535;
+    color: #fff;
+    border-color: #555;
 }
 
 /* Tabela */
@@ -100,9 +108,13 @@ body {
     color: #fff;
 }
 
+#tabelaAlbuns tbody td strong {
+    color: #fff;
+}
+
 /* Coluna de ações */
 .coluna-acoes {
-    text-align: center;
+    text-align: right;
     width: 130px;
 }
 
@@ -128,20 +140,6 @@ body {
 
 .btn-excluir i {
     font-size: 17px;
-}
-
-/* Botão voltar */
-.btn-voltar {
-    display: inline-flex;
-    align-items: center;
-    color: #b3b3b3;
-    text-decoration: none;
-    margin-top: 25px;
-    transition: 0.2s;
-}
-
-.btn-voltar:hover {
-    color: #a66aff;
 }
 
 /* DataTables */
@@ -205,11 +203,9 @@ body {
         align-items: flex-start;
     }
 
-    .cabecalho h4 {
-        font-size: 1.4rem;
-    }
-
-    .btn-exportar {
-        font-size: 0.85rem;
+    .btn-exportar,
+    .btn-voltar-topo {
+        width: 100%;
+        justify-content: center;
     }
 }

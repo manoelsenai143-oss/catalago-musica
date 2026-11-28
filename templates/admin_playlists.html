@@ -1,0 +1,117 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Gerir Playlists - Painel do Administrador</title>
+
+    <!-- MATERIALIZE CSS -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/materialize/1.0.0/css/materialize.min.css">
+    <!-- MATERIAL ICONS -->
+    <link href="https://fonts.googleapis.com/icon?family=Material+Icons" rel="stylesheet">
+    <!-- DATATABLES CSS -->
+    <link rel="stylesheet" href="https://cdn.datatables.net/1.13.6/css/jquery.dataTables.min.css">
+    <!-- CSS PRÓPRIO -->
+    <link rel="stylesheet" href="{{ url_for('static', filename='admin_playlists.css') }}">
+</head>
+<body>
+
+    <main class="pagina-admin">
+        <div class="painel">
+
+            <!-- CABEÇALHO -->
+            <header class="cabecalho">
+                <div class="titulo-admin">
+                    <div class="icone-admin">
+                        <i class="material-icons">queue_music</i>
+                    </div>
+                    <div>
+                        <h1>Gerir Playlists</h1>
+                        <p>Todas as playlists criadas pelos utilizadores</p>
+                    </div>
+                </div>
+
+                <div class="acoes-topo">
+                    <a href="{{ url_for('admin_exportar_playlists_pdf') }}" class="btn-pdf">
+                        <i class="material-icons">picture_as_pdf</i>
+                        Exportar PDF
+                    </a>
+
+                    <a href="{{ url_for('admin_home') }}" class="btn-sair">
+                        <i class="material-icons">arrow_back</i>
+                        Voltar
+                    </a>
+                </div>
+            </header>
+
+            <!-- TABELA DE PLAYLISTS -->
+            <section class="secao-gestao">
+                {% if playlists %}
+                    <table id="tabelaPlaylists" class="tabela-admin highlight responsive-table" style="width: 100%;">
+                        <thead>
+                            <tr>
+                                <th>ID</th>
+                                <th>Nome da Playlist</th>
+                                <th>Criador</th>
+                                <th>Total de Músicas</th>
+                                <th class="coluna-acoes" style="text-align: right;">Ações</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            {% for pl in playlists %}
+                            <tr>
+                                <td>#{{ pl.id_playlist }}</td>
+                                <td><strong>{{ pl.nome_playlist }}</strong></td>
+                                <td>{{ pl.criador }} <br><small class="grey-text">{{ pl.email_criador }}</small></td>
+                                <td>{{ pl.total_musicas }} faixa(s)</td>
+                                <td class="coluna-acoes" style="text-align: right;">
+                                    <form action="{{ url_for('admin_apagar_playlist', id_playlist=pl.id_playlist) }}"
+                                          method="POST"
+                                          onsubmit="return confirm('Tem a certeza que deseja apagar a playlist {{ pl.nome_playlist }}?');"
+                                          style="margin: 0; display: inline-block;">
+                                        <button type="submit" class="btn-small waves-effect waves-light red darken-1" style="display: inline-flex; align-items: center; gap: 4px; border-radius: 6px; text-transform: none; font-weight: 500;">
+                                            <i class="material-icons tiny">delete</i>
+                                            Apagar
+                                        </button>
+                                    </form>
+                                </td>
+                            </tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                {% else %}
+                    <p class="grey-text text-lighten-1" style="text-align: center; padding: 24px; font-style: italic;">Nenhuma playlist criada na plataforma até o momento.</p>
+                {% endif %}
+            </section>
+
+        </div>
+    </main>
+
+    <!-- jQuery -->
+    <script src="https://code.jquery.com/jquery-3.7.0.min.js"></script>
+    <!-- Materialize JS -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/materialize/1.0.0/js/materialize.min.js"></script>
+    <!-- DataTables JS -->
+    <script src="https://cdn.datatables.net/1.13.6/js/jquery.dataTables.min.js"></script>
+
+    <!-- Configuração DataTables -->
+    <script>
+        $(document).ready(function () {
+            $('#tabelaPlaylists').DataTable({
+                language: {
+                    url: "//cdn.datatables.net/plug-ins/1.13.6/i18n/pt-BR.json"
+                },
+                pageLength: 10,
+                ordering: true,
+                responsive: true,
+                columnDefs: [
+                    {
+                        orderable: false,
+                        targets: 4 // Desativa a ordenação na coluna de Ações
+                    }
+                ]
+            });
+        });
+    </script>
+</body>
+</html>

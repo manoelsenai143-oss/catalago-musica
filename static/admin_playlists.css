@@ -1,0 +1,229 @@
+/* CONFIGURAÇÕES GERAIS */
+* {
+    box-sizing: border-box;
+}
+
+body {
+    margin: 0;
+    padding: 0;
+    background-color: #121212;
+    color: #ffffff;
+    font-family: Arial, sans-serif;
+    min-height: 100vh;
+}
+
+/* PÁGINA */
+.pagina-admin {
+    min-height: 100vh;
+    padding: 40px 20px;
+}
+
+/* PAINEL PRINCIPAL */
+.painel {
+    width: 100%;
+    max-width: 1200px;
+    margin: auto;
+    padding: 35px;
+    background-color: #1f1f1f;
+    border-radius: 18px;
+    box-shadow: 0 10px 35px rgba(0, 0, 0, 0.35);
+}
+
+/* CABEÇALHO */
+.cabecalho {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 20px;
+    padding-bottom: 25px;
+    margin-bottom: 30px;
+    border-bottom: 1px solid #333333;
+}
+
+.titulo-admin {
+    display: flex;
+    align-items: center;
+    gap: 18px;
+}
+
+.icone-admin {
+    width: 65px;
+    height: 65px;
+    min-width: 65px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    background: linear-gradient(135deg, #7100ff, #862cff);
+    border-radius: 17px;
+}
+
+.icone-admin i {
+    color: #ffffff;
+    font-size: 35px;
+}
+
+.titulo-admin h1 {
+    color: #ffffff;
+    font-size: 26px;
+    font-weight: bold;
+    margin: 0 0 8px;
+}
+
+.titulo-admin p {
+    color: #b3b3b3;
+    font-size: 14px;
+    margin: 0;
+}
+
+/* AÇÕES DO TOPO (PDF E VOLTAR) */
+.acoes-topo {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+}
+
+.btn-pdf,
+.btn-sair {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    height: 45px;
+    padding: 0 18px;
+    border-radius: 9px;
+    text-decoration: none;
+    font-size: 14px;
+    font-weight: bold;
+    white-space: nowrap;
+    transition: 0.3s;
+}
+
+.btn-pdf {
+    background: linear-gradient(135deg, #7100ff, #862cff);
+    color: #ffffff;
+}
+
+.btn-pdf:hover {
+    background: linear-gradient(135deg, #862cff, #9b45ff);
+    color: #ffffff;
+    box-shadow: 0 5px 15px rgba(112, 0, 255, 0.3);
+}
+
+.btn-sair {
+    background-color: #292929;
+    color: #b3b3b3;
+    border: 1px solid #444444;
+}
+
+.btn-sair:hover {
+    background-color: #353535;
+    color: #ffffff;
+    border-color: #555555;
+}
+
+.btn-pdf i,
+.btn-sair i {
+    font-size: 20px;
+}
+
+/* TABELA */
+.secao-gestao {
+    margin-top: 10px;
+}
+
+.tabela-admin {
+    width: 100% !important;
+    border-collapse: collapse !important;
+    background-color: #1f1f1f !important;
+    color: #ffffff !important;
+    border: none !important;
+}
+
+/* CABEÇALHO DA TABELA */
+.tabela-admin thead th {
+    background-color: #292929 !important;
+    color: #a66aff !important;
+    padding: 16px !important;
+    border-bottom: 1px solid #444444 !important;
+    border-top: none !important;
+    font-size: 14px;
+    font-weight: bold;
+}
+
+/* LINHAS */
+.tabela-admin tbody tr {
+    background-color: #1f1f1f !important;
+}
+
+.tabela-admin tbody tr:hover {
+    background-color: #30283b !important;
+}
+
+.tabela-admin tbody td {
+    padding: 15px !important;
+    color: #b3b3b3 !important;
+    border-bottom: 1px solid #333333 !important;
+    border-top: none !important;
+    font-size: 14px;
+    vertical-align: middle;
+}
+
+.tabela-admin tbody td strong {
+    color: #ffffff !important;
+}
+
+/* BOTÃO APAGAR */
+.btn-apagar {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 5px;
+    padding: 8px 14px;
+    background-color: #c0392b;
+    color: #ffffff;
+    border: none;
+    border-radius: 7px;
+    font-size: 13px;
+    font-weight: bold;
+    cursor: pointer;
+    transition: 0.3s;
+}
+
+.btn-apagar i {
+    font-size: 17px;
+}
+
+.btn-apagar:hover {
+    background-color: #e74c3c;
+}
+
+/* RESPONSIVIDADE */
+@media (max-width: 768px) {
+    .pagina-admin {
+        padding: 20px 10px;
+    }
+
+    .painel {
+        padding: 22px 15px;
+    }
+
+    .cabecalho {
+        align-items: flex-start;
+        flex-direction: column;
+    }
+
+    .titulo-admin h1 {
+        font-size: 22px;
+    }
+
+    .acoes-topo {
+        width: 100%;
+        flex-direction: column;
+        align-items: stretch;
+    }
+
+    .btn-pdf,
+    .btn-sair {
+        width: 100%;
+    }
+}

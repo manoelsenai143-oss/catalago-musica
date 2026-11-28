@@ -38,7 +38,8 @@
         <div class="card dark-card z-depth-2">
             <div class="card-content">
 
-                <table id="tabelaMusicas" class="display nowrap" style="width:100%">
+                <!-- Removido o 'nowrap' para permitir o ajuste correto das colunas -->
+                <table id="tabelaMusicas" class="display" style="width:100%">
                     <thead>
                         <tr>
                             <th>Capa</th>
@@ -73,7 +74,7 @@
                                 {% if musica.spotify_url %}
                                 <button type="button" class="btn-small waves-effect waves-light btn-tocar"
                                         data-spotify-url="{{ musica.spotify_url }}"
-                                        style="background-color: #1db954; display: inline-flex; align-items: center; gap: 4px;">
+                                        style="background-color: var(--accent, #6200ee) !important; display: inline-flex; align-items: center; gap: 4px;">
                                     <i class="material-icons tiny">play_arrow</i> Tocar
                                 </button>
                                 {% else %}
@@ -145,7 +146,6 @@
         let startX, startY, initialLeft, initialTop;
 
         modalPlayer.addEventListener('mousedown', function(e) {
-            // Se clicar no botão de fechar ou no iframe do player, não inicia o arraste
             if (e.target.tagName === 'BUTTON' || e.target.tagName === 'IFRAME') return;
 
             isDragging = true;
@@ -158,7 +158,6 @@
             initialLeft = rect.left;
             initialTop = rect.top;
 
-            // Transforma o posicionamento fixo baseado em bottom/right para left/top
             modalPlayer.style.bottom = 'auto';
             modalPlayer.style.right = 'auto';
             modalPlayer.style.left = initialLeft + 'px';

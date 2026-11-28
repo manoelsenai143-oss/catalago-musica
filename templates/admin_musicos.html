@@ -1,11 +1,10 @@
-
 <!DOCTYPE html>
 <html lang="pt-BR">
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
 
-    <title>Gerenciar Músicos</title>
+    <title>Gerenciar Músicos - Administração</title>
 
     <!-- Materialize CSS -->
     <link rel="stylesheet"
@@ -25,71 +24,77 @@
 
 <body>
 
-    <div class="container-painel">
+    <main class="pagina">
 
-        <!-- Cabeçalho -->
-        <div class="cabecalho">
-            <h4>
-                <i class="material-icons">music_note</i>
-                Gestão de Músicos
-            </h4>
+        <div class="container-painel">
 
-            <a href="{{ url_for('exportar_musicos_pdf') }}"
-               class="btn-exportar">
-                <i class="material-icons left">picture_as_pdf</i>
-                Exportar PDF
-            </a>
+            <!-- Cabeçalho -->
+            <header class="cabecalho">
+                <h4>
+                    <i class="material-icons">music_note</i>
+                    Gestão de Músicos
+                </h4>
+
+                <!-- Botões no topo lado a lado -->
+                <div style="display: flex; gap: 10px; align-items: center;">
+                    <a href="{{ url_for('exportar_musicos_pdf') }}"
+                       class="btn-exportar">
+                        <i class="material-icons">picture_as_pdf</i>
+                        Exportar PDF
+                    </a>
+
+                    <a href="{{ url_for('admin_home') }}" class="btn-voltar">
+                        <i class="material-icons">arrow_back</i>
+                        Voltar
+                    </a>
+                </div>
+            </header>
+
+            <!-- Tabela de músicos -->
+            <div class="tabela-container">
+
+                <table id="tabelaMusicos" class="highlight responsive-table">
+
+                    <thead>
+                        <tr>
+                            <th>ID</th>
+                            <th>Nome</th>
+                            <th>CPF</th>
+                            <th class="coluna-acoes">Ações</th>
+                        </tr>
+                    </thead>
+
+                    <tbody>
+                        {% for m in musicos %}
+                        <tr>
+                            <td>{{ m.id }}</td>
+                            <td>{{ m.nome }}</td>
+                            <td>{{ m.cpf }}</td>
+
+                            <td class="coluna-acoes">
+                                <form
+                                    action="{{ url_for('admin_excluir_musico', musico_id=m.id) }}"
+                                    method="POST"
+                                    onsubmit="return confirm('Atenção: Excluir este músico removerá todos os seus álbuns e músicas. Deseja continuar?');">
+
+                                    <button type="submit" class="btn-excluir">
+                                        <i class="material-icons">delete</i>
+                                        Excluir
+                                    </button>
+
+                                </form>
+                            </td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+
+                </table>
+
+            </div>
+
         </div>
 
-        <!-- Tabela de músicos -->
-        <div class="tabela-container">
-
-            <table id="tabelaMusicos" class="highlight responsive-table">
-
-                <thead>
-                    <tr>
-                        <th>ID</th>
-                        <th>Nome</th>
-                        <th>CPF</th>
-                        <th class="coluna-acoes">Ações</th>
-                    </tr>
-                </thead>
-
-                <tbody>
-                    {% for m in musicos %}
-                    <tr>
-                        <td>{{ m.id }}</td>
-                        <td>{{ m.nome }}</td>
-                        <td>{{ m.cpf }}</td>
-
-                        <td class="coluna-acoes">
-                            <form
-                                action="{{ url_for('admin_excluir_musico', musico_id=m.id) }}"
-                                method="POST"
-                                onsubmit="return confirm('Atenção: Excluir este músico removerá todos os seus álbuns e músicas. Deseja continuar?');">
-
-                                <button type="submit" class="btn-excluir">
-                                    <i class="material-icons">delete</i>
-                                    Excluir
-                                </button>
-
-                            </form>
-                        </td>
-                    </tr>
-                    {% endfor %}
-                </tbody>
-
-            </table>
-
-        </div>
-
-        <!-- Voltar -->
-        <a href="{{ url_for('admin_home') }}" class="btn-voltar">
-            <i class="material-icons left">arrow_back</i>
-            Voltar ao Painel Admin
-        </a>
-
-    </div>
+    </main>
 
     <!-- jQuery -->
     <script src="https://code.jquery.com/jquery-3.7.0.min.js"></script>
@@ -105,7 +110,7 @@
         $(document).ready(function () {
             $('#tabelaMusicos').DataTable({
                 language: {
-                    url: "//cdn.datatables.net/plug-ins/1.13.6/i18n/pt-BR.json"
+                    url: "https://cdn.datatables.net/plug-ins/1.13.6/i18n/pt-BR.json"
                 },
                 pageLength: 10,
                 ordering: true,
