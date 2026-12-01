@@ -10,6 +10,7 @@ from create_pdf_usuarios import criar_pdf_usuarios
 import spotipy
 from spotipy.oauth2 import SpotifyClientCredentials
 from create_pdf_playlists import criar_pdf_playlists
+import os
 
 
 
@@ -26,8 +27,8 @@ def logout():
 
 
 auth_manager = SpotifyClientCredentials(
-    client_id='dbd92bc3ae9941728fae65602fdea547',
-    client_secret='b95e9cb926bb4908be1d1ff04daba8ef'
+    client_id=os.environ.get('SPOTIPY_CLIENT_ID'),
+    client_secret=os.environ.get('SPOTIPY_CLIENT_SECRET')
 )
 sp = spotipy.Spotify(auth_manager=auth_manager)
 
